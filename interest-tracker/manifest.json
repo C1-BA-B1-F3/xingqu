@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "兴趣追踪器",
+  "version": "1.0.0",
+  "description": "采集网页标题，分析个人兴趣和关注点",
+  "permissions": [
+    "history",
+    "storage",
+    "alarms",
+    "tabs",
+    "downloads"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "兴趣追踪器"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "browser_style": true,
+    "open_in_tab": true
+  }
+}

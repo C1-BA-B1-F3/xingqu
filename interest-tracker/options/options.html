@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      transition: all 0.3s;
+    }
+
+    .tab:hover {
+      background: #f8f9fa;
+    }
+
+    .tab.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+
+    .tab-content {
+      display: none;
+      background: white;
+      padding: 30px;
+      border-radius: 0 0 5px 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section {
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      color: #555;
+      border-bottom: 2px solid #007bff;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .stat-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .stat-card .value {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      transition: background 0.2s;
+    }
+
+    .list-item:hover {
+      background: #f8f9fa;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item .rank {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
+      text-align: center;
+      background: #007bff;
+      color: white;
+      border-radius: 50%;
+      margin-right: 15px;
+      font-weight: bold;
+    }
+
+    .list-item .name {
+      flex: 1;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .list-item .count {
+      font-size: 20px;
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s ease;
+    }
+
+    .chart-container {
+      margin-top: 20px;
+      height: 300px;
+      position: relative;
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 100%;
+      padding-bottom: 30px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .bar {
+      width: 60px;
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      border-radius: 5px 5px 0 0;
+      transition: height 0.5s ease;
+      position: relative;
+    }
+
+    .bar:hover {
+      background: linear-gradient(180deg, #764ba2 0%, #667eea 100%);
+    }
+
+    .bar .value {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .bar .label {
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .time-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      border: 2px solid #e9ecef;
+      transition: all 0.3s;
+    }
+
+    .time-card:hover {
+      border-color: #007bff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .time-card .period {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .time-card .count {
+      font-size: 28px;
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .category-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border-left: 4px solid #007bff;
+      transition: all 0.3s;
+    }
+
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .category-card .category-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .category-card .category-count {
+      font-size: 24px;
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 18px;
+    }
+
+    button {
+      padding: 12px 24px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .empty-state h3 {
+      font-size: 24px;
+      color: #999;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 兴趣追踪器 - 详细统计</h1>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="overview">概览</div>
+      <div class="tab" data-tab="keywords">关键词</div>
+      <div class="tab" data-tab="categories">分类</div>
+      <div class="tab" data-tab="time">时间分析</div>
+      <div class="tab" data-tab="urls">网站</div>
+    </div>
+
+    <div id="content">
+      <div id="loading" class="loading" style="display: block;">加载统计数据中...</div>
+      <div id="overviewTab" class="tab-content active" style="display: block;"></div>
+      <div id="keywordsTab" class="tab-content" style="display: none;"></div>
+      <div id="categoriesTab" class="tab-content" style="display: none;"></div>
+      <div id="timeTab" class="tab-content" style="display: none;"></div>
+      <div id="urlsTab" class="tab-content" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

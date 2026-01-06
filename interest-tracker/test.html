@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>兴趣追踪器 - 测试页面</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+    }
+    .test-item {
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+    }
+    .test-item.success {
+      border-color: #28a745;
+      background-color: #d4edda;
+    }
+    .test-item.error {
+      border-color: #dc3545;
+      background-color: #f8d7da;
+    }
+    .test-item .title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    .test-item .result {
+      font-size: 14px;
+      color: #666;
+    }
+    button {
+      padding: 12px 24px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button:disabled {
+      background: #6c757d;
+      cursor: not-allowed;
+    }
+    .summary {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    .summary h2 {
+      margin-top: 0;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 兴趣追踪器 - 测试页面</h1>
+
+    <div class="test-item" id="test1">
+      <div class="title">测试1: 检查扩展是否安装</div>
+      <div class="result">待测试...</div>
+    </div>
+
+    <div class="test-item" id="test2">
+      <div class="title">测试2: 检查background脚本</div>
+      <div class="result">待测试...</div>
+    </div>
+
+    <div class="test-item" id="test3">
+      <div class="title">测试3: 测试消息通信</div>
+      <div class="result">待测试...</div>
+      <button onclick="testMessaging()">测试通信</button>
+    </div>
+
+    <div class="test-item" id="test4">
+      <div class="title">测试4: 测试数据采集</div>
+      <div class="result">待测试...</div>
+      <button onclick="testCollection()">测试采集</button>
+    </div>
+
+    <div class="test-item" id="test5">
+      <div class="title">测试5: 测试统计分析</div>
+      <div class="result">待测试...</div>
+      <button onclick="testStats()">测试统计</button>
+    </div>
+
+    <div class="summary">
+      <h2>测试摘要</h2>
+      <div id="summaryText">尚未开始测试</div>
+    </div>
+  </div>
+
+  <script>
+    const results = {
+      test1: false,
+      test2: false,
+      test3: false,
+      test4: false,
+      test5: false
+    };
+
+    function updateResult(testId, success, message) {
+      const testItem = document.getElementById(testId);
+      const resultDiv = testItem.querySelector('.result');
+
+      if (success) {
+        testItem.classList.add('success');
+        testItem.classList.remove('error');
+        results[testId] = true;
+      } else {
+        testItem.classList.add('error');
+        testItem.classList.remove('success');
+        results[testId] = false;
+      }
+
+      resultDiv.textContent = message;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const passed = Object.values(results).filter(r => r).length;
+      const total = Object.keys(results).length;
+      const summaryDiv = document.getElementById('summaryText');
+
+      if (passed === total) {
+        summaryDiv.innerHTML = `<span style="color: green; font-size: 18px;">✓ 所有测试通过！扩展运行正常。</span>`;
+      } else {
+        summaryDiv.innerHTML = `<span style="color: #666;">通过 ${passed}/${total} 个测试</span>`;
+      }
+    }
+
+    function test1() {
+      if (typeof browser !== 'undefined' && browser.runtime) {
+        updateResult('test1', true, '浏览器扩展API可用');
+      } else {
+        updateResult('test1', false, '浏览器扩展API不可用，请确保在Firefox中运行此页面');
+      }
+    }
+
+    function test2() {
+      try {
+        browser.runtime.getManifest();
+        updateResult('test2', true, '扩展manifest正常加载');
+      } catch (error) {
+        updateResult('test2', false, '无法加载manifest: ' + error.message);
+      }
+    }
+
+    async function testMessaging() {
+      try {
+        const response = await browser.runtime.sendMessage({ action: 'getSettings' });
+        if (response && typeof response.enabled === 'boolean') {
+          updateResult('test3', true, '消息通信正常，收到响应: ' + JSON.stringify(response));
+        } else {
+          updateResult('test3', false, '收到无效响应');
+        }
+      } catch (error) {
+        updateResult('test3', false, '消息通信失败: ' + error.message);
+      }
+    }
+
+    async function testCollection() {
+      try {
+        const response = await browser.runtime.sendMessage({ action: 'collectNow' });
+        if (response && response.success) {
+          updateResult('test4', true, '数据采集成功');
+        } else {
+          updateResult('test4', false, '数据采集失败');
+        }
+      } catch (error) {
+        updateResult('test4', false, '数据采集出错: ' + error.message);
+      }
+    }
+
+    async function testStats() {
+      try {
+        const response = await browser.runtime.sendMessage({ action: 'getStats' });
+        if (response && response.totalVisits !== undefined) {
+          updateResult('test5', true, '统计分析正常，总访问数: ' + response.totalVisits);
+        } else {
+          updateResult('test5', false, '收到无效统计数据');
+        }
+      } catch (error) {
+        updateResult('test5', false, '统计分析失败: ' + error.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        test1();
+        test2();
+      }, 500);
+    });
+  </script>
+</body>
+</html>
